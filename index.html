@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Binance PNL Calculator</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #111; color: #fff; padding: 20px; }
+    h2 { color: #f1c40f; }
+    label { display: block; margin-top: 10px; }
+    input { padding: 5px; width: 200px; }
+    .result { margin-top: 15px; padding: 10px; background: #222; border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<h2>Binance Futures Calculator</h2>
+
+<label>Margin (USDT): <input type="number" id="margin" step="0.01"></label>
+<label>Entry Price: <input type="number" id="entry" step="0.01"></label>
+<label>Mark Price: <input type="number" id="mark" step="0.01"></label>
+<label>Leverage: <input type="number" id="leverage" step="1"></label>
+<label>Position Side:
+    <select id="side">
+        <option value="long">Long</option>
+        <option value="short">Short</option>
+    </select>
+</label>
+
+<div class="result">
+    <p>PNL: <span id="pnl">0</span> USDT</p>
+    <p>ROI: <span id="roi">0</span>%</p>
+    <p>Position Size: <span id="size">0</span> USDT</p>
+    <p>Liquidation Price: <span id="liq">0</span></p>
+    <p>Margin Ratio: <span id="mr">0</span>%</p>
+</div>
+
+<script>
+function calculate() {
+    let margin = parseFloat(document.getElementById('margin').value) || 0;
+    let entry = parseFloat(document.getElementById('entry').value) || 0;
+    let mark = parseFloat(document.getElementById('mark').value) || 0;
+    let leverage = parseFloat(document.getElementById('leverage').value) || 1;
+    let side = document.getElementById('side').value;
+
+    // Position size in USDT
+    let size = margin * leverage;
+
+    // PNL calculation (USDT)
+    let pnl = side === "long"
+        ? (mark - entry) * (size / entry)
+        : (entry - mark) * (size / entry);
+
+    // ROI in %
+    let roi = (pnl / margin) * 100;
+
+    // Liquidation Price formula (simplified for isolated margin)
+    let liqPrice;
+    if (side === "long") {
+        liqPrice = entry * (1 - (1 / leverage));
+    } else {
+        liqPrice = entry * (1 + (1 / leverage));
+    }
+
+    // Margin Ratio in %
+    let marginRatio = (margin / size) * 100;
+
+    document.getElementById('pnl').innerText = pnl.toFixed(2);
+    document.getElementById('roi').innerText = roi.toFixed(2);
+    document.getElementById('size').innerText = size.toFixed(2);
+    document.getElementById('liq').innerText = liqPrice.toFixed(2);
+    document.getElementById('mr').innerText = marginRatio.toFixed(2);
+}
+
+// Auto update on input
+document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', calculate);
+});
+</script>
+
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
